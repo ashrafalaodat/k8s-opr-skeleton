@@ -3,13 +3,23 @@ package service
 import (
 	"context"
 	"fmt"
+	"sync"
 )
 
 // conditionManager is a placeholder implementation of ConditionManager.
 type conditionManager struct{}
 
-func NewConditionManager() ConditionManager {
-	return &conditionManager{}
+var (
+	conditionManagerInstance *conditionManager
+	conditionManagerOnce     sync.Once
+)
+
+func NewConditionManager() *conditionManager {
+	conditionManagerOnce.Do(func() {
+		conditionManagerInstance = &conditionManager{}
+	})
+
+	return conditionManagerInstance
 }
 
 func (c *conditionManager) AwaitExternalAPICall(string) ConditionManager      { return c }

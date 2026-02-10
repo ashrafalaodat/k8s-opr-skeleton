@@ -4,32 +4,34 @@ import (
 	"context"
 	"sync"
 
+	"github.com/ashrafalaodat/k8s-opr-skeleton/internal/clients"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 )
 
-type FinalizerService struct {
+type finalizerService struct {
 	client client.Client
 }
 
 const finalizer = "mykind.finalizers.example.com"
 
 var (
-	finalizerInstance *FinalizerService
-	once              sync.Once
+	finalizerInstance *finalizerService
+	finalizerOnce     sync.Once
 )
 
-func NewFinalizerService(c client.Client) *FinalizerService {
-	once.Do(func() {
-		finalizerInstance = &FinalizerService{
-			client: c,
+func NewFinalizerService() *finalizerService {
+	finalizerOnce.Do(func() {
+		finalizerInstance = &finalizerService{
+			client: clients.ManagerClient(),
 		}
 	})
+
 	return finalizerInstance
 }
 
-func (r *FinalizerService) AddFinalizer(ctx context.Context, obj client.Object) error {
+func (r *finalizerService) AddFinalizer(ctx context.Context, obj client.Object) error {
 	if err := r.client.Get(
 		ctx,
 		types.NamespacedName{
@@ -47,7 +49,7 @@ func (r *FinalizerService) AddFinalizer(ctx context.Context, obj client.Object) 
 	return nil
 }
 
-func (r *FinalizerService) RemoveFinalizer(ctx context.Context, obj client.Object) error {
+func (r *finalizerService) RemoveFinalizer(ctx context.Context, obj client.Object) error {
 	if err := r.client.Get(
 		ctx,
 		types.NamespacedName{

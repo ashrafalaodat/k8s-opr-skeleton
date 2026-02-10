@@ -2,19 +2,10 @@ package service
 
 import (
 	"context"
-	"time"
 
 	cr "github.com/ashrafalaodat/k8s-opr-skeleton/api/v1"
+	ctrl "sigs.k8s.io/controller-runtime"
 )
-
-// MyKindService handles MyKind business logic
-type MyKindService interface {
-	CreatePorchRepo(ctx context.Context, mykind *cr.MyKind, condMgr ConditionManager) error
-	CreateGitRepo(ctx context.Context, mykind *cr.MyKind, condMgr ConditionManager) error
-	DeleteProchRepo(ctx context.Context, mykind *cr.MyKind, condMgr ConditionManager) error
-	PollEIC(ctx context.Context, mykind *cr.MyKind, condMgr ConditionManager) (time.Duration, error)
-	//Reconcile(ctx context.Context, mykind *domain.MyKind, condMgr ConditionManager) error
-}
 
 // ConditionManager interface for condition updates
 type ConditionManager interface {
@@ -30,4 +21,8 @@ type ConditionManager interface {
 	ProvisioningFalse(reason, msg string) ConditionManager
 	Apply()
 	Persist(ctx context.Context) error
+}
+
+type Reconciler interface {
+	Reconcile(ctx context.Context, mykind *cr.MyKind) (ctrl.Result, error)
 }

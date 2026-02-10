@@ -5,7 +5,10 @@ import (
 	"os"
 
 	appv1 "github.com/ashrafalaodat/k8s-opr-skeleton/api/v1"
+	"github.com/ashrafalaodat/k8s-opr-skeleton/internal/clients"
+	"github.com/ashrafalaodat/k8s-opr-skeleton/internal/config"
 	mkcontroller "github.com/ashrafalaodat/k8s-opr-skeleton/internal/controllers/mykind"
+	mkhelper "github.com/ashrafalaodat/k8s-opr-skeleton/internal/controllers/mykind/helper"
 	"k8s.io/apimachinery/pkg/runtime"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
@@ -55,10 +58,16 @@ func main() {
 		os.Exit(1)
 	}
 
+	cfg := config.DefaultConfig()
+	clients.ConfigureManagerClient(mgr.GetClient())
+
+	helper := mkhelper.New(cfg)
+
 	if err := (&mkcontroller.MyKindReconciler{
 		Client: mgr.GetClient(),
 		Scheme: mgr.GetScheme(),
 		Log:    ctrl.Log.WithName("controllers").WithName("MyKind"),
+		Helper: helper,
 	}).SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "unable to create controller", "controller", "MyKind")
 		os.Exit(1)
